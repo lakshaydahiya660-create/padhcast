@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>PadhCast – All-India Revision Player</title>
+<meta name="claude:search" content="PadhCast: a mobile-first multilingual study revision app covering 23 Indian languages. Paste text or upload a PDF, clean it offline into sections, then listen with device or cloud text-to-speech. Quiz recall mode, loop, starred lines, sleep timer, offline HTML export and installable PWA bundle. Also called a PDF to audio study player.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--ac:#0f6e56;--ac2:#e1f5ee;--bd:#dedcd3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--card:#222320;--tx:#ecebe5;--mu:#9a998f;--ac:#5dcaa5;--ac2:#12332a;--bd:#3a3b36}}
+:root[data-theme="dark"]{--bg:#161715;--card:#222320;--tx:#ecebe5;--mu:#9a998f;--ac:#5dcaa5;--ac2:#12332a;--bd:#3a3b36}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);line-height:1.7;font-family:system-ui,-apple-system,"Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Gujarati","Noto Sans Kannada","Noto Sans Malayalam","Noto Sans Gurmukhi","Noto Sans Oriya","Noto Nastaliq Urdu","Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:10px 14px}
+h1{font-size:20px;margin:8px 0}h2{font-size:15px;margin:4px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.mu{color:var(--mu);font-size:13px}
+button,select,input,textarea{font:inherit;font-size:15px;color:var(--tx)}
+button{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.big{min-width:96px;padding:10px 16px}
+select,input[type=text],input[type=date],textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin:3px 0}
+textarea{min-height:160px;font-size:14px;line-height:1.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:13px;color:var(--mu);display:block}
+.tag{display:inline-block;font-size:12px;background:var(--ac2);color:var(--ac);border-radius:20px;padding:1px 9px;margin:2px 4px 2px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav button{flex:1;border:0;border-radius:0;padding:12px 4px;font-size:13px;background:none;color:var(--mu)}
+nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 3px 0 var(--ac)}
+.panel{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.bar{height:5px;background:var(--bd);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+details.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;overflow:hidden}
+details.sec>summary{padding:11px 14px;font-weight:600;cursor:pointer}
+details.sec.on>summary{background:var(--ac2);color:var(--ac)}
+.ln{display:flex;gap:8px;padding:6px 12px;border-top:1px solid var(--bd);cursor:pointer;font-size:16px}
+.ln.cur{background:var(--ac2);box-shadow:inset 3px 0 0 var(--ac)}
+.ln span.t{flex:1}.ln .st{opacity:.35;font-size:18px}.ln .st.y{opacity:1;color:#e0a100}
+#banner{background:#faeeda;color:#633806;border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;z-index:30;max-width:92%;text-align:center}
+.brand{display:flex;align-items:center;gap:10px;margin:4px 0 2px}.brand svg{display:block;width:32px;height:32px;border-radius:8px}.brand .bn{font-weight:800;font-size:19px;letter-spacing:.2px}.brand .bt{color:var(--mu);font-size:13px}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6e56"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+<main>
+<div class="brand" dir="ltr"><span id="brandIcon"></span><span class="bn">PadhCast</span><span class="bt" data-i="tagline"></span></div>
+<!-- LIBRARY -->
+<section id="t-lib"><h1 data-i="lib"></h1>
+<div class="card"><input type="text" id="lSearch" dir="auto" data-ph="search">
+<div class="g2"><select id="lLevel"></select><select id="lLang"></select></div>
+<select id="lSort"></select></div>
+<div id="libList"></div></section>
+<!-- IMPORT & REFINE -->
+<section id="t-imp" hidden="">
+<h1 data-i="imp"></h1>
+<div class="card">
+<label data-i="title"></label><input type="text" id="fTitle" dir="auto">
+<div class="g2"><div><label data-i="level"></label><select id="fLevel"></select></div><div><label data-i="lang"></label><select id="fLang"></select></div></div>
+<div class="g2"><div><label data-i="stream"></label><input type="text" id="fStream" dir="auto"></div><div><label data-i="subject"></label><input type="text" id="fSubject" dir="auto"></div></div>
+<label data-i="exam"></label><input type="date" id="fExam">
+</div>
+<div class="card">
+<label data-i="pdf"></label><input type="file" id="fPdf" accept="application/pdf">
+<div class="mu" id="pdfMsg"></div>
+<label data-i="text"></label><textarea id="fText" dir="auto"></textarea>
+<div class="mu" data-i="fmt"></div>
+<label><input type="checkbox" id="cStrip"> <span data-i="strip"></span></label>
+<div class="row"><button class="p" id="bRefine" data-i="refine"></button><button id="bUndo" data-i="undo" hidden=""></button><button id="bPrompt" data-i="prompt"></button><button id="bSample" data-i="claudeRefine"></button><button id="bBack" data-i="backRefine"></button><button id="bSave" class="p" data-i="save"></button><button id="bClear" data-i="clear"></button></div>
+<div class="mu" id="aiMsg"></div>
+</div>
+</section>
+<!-- PLAYER -->
+<section id="t-ply" hidden="">
+<div id="banner" hidden=""></div>
+<div id="noNote" class="card mu" data-i="nonote"></div>
+<div id="pBox" hidden="">
+<div class="panel">
+<div style="font-weight:600" id="pTitle" dir="auto"></div>
+<div class="mu" id="pInfo" dir="auto"></div>
+<div class="bar" style="margin:6px 0"><i id="pBar"></i></div>
+<div class="bar" id="qbar" hidden=""><i></i></div>
+<div class="row" style="justify-content:center"><button id="bPrev">⏮</button><button id="bPlay" class="p big">▶</button><button id="bNext">⏭</button><button id="bStar">★</button></div>
+<div class="row"><button id="bHtml" data-i="exportHtml"></button><button id="bHtmlStar" data-i="exportStar" hidden=""></button></div>
+<div class="g2"><div><label><span data-i="speed"></span> <b id="rv"></b></label><input type="range" id="rate" min="0.6" max="2" step="0.1"></div><div><label><span data-i="pitch"></span> <b id="pv"></b></label><input type="range" id="pitch" min="0.8" max="1.2" step="0.1"></div></div>
+<label data-i="voice"></label><select id="voice"></select>
+<div class="g2"><div><label data-i="loop"></label><select id="loop"><option value="off">Off</option><option value="line">Line</option><option value="section">Section</option><option value="all">All</option></select></div>
+<div><label data-i="sleep"></label><select id="sleep"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div></div>
+<div class="row"><label><input type="checkbox" id="cQuiz"> <span data-i="quiz"></span></label><select id="qt" style="width:auto"><option>3</option><option>5</option><option>8</option><option>10</option></select>s</div>
+<div class="row"><label><input type="checkbox" id="cStar"> <span data-i="starOnly"></span></label><label><input type="checkbox" id="cSp"> <span data-i="showSp"></span></label></div>
+</div>
+<div id="secs"></div>
+</div>
+</section>
+<!-- SETTINGS -->
+<section id="t-set" hidden="">
+<h1 data-i="set"></h1>
+<div class="card">
+<label data-i="theme"></label><select id="sTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<label data-i="uilang"></label><select id="sUi"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+</div>
+<div class="card"><label data-i="dict"></label><label data-i="dictLang"></label><select id="sDictLang"></select><textarea id="sDict" style="min-height:110px" placeholder="GSDP=जी एस डी पी"></textarea><div class="row"><button class="p" id="bDict" data-i="saveDict"></button></div></div>
+<div class="card"><label data-i="backup"></label><textarea id="sJson" style="min-height:90px"></textarea><div class="row"><button id="bExp" data-i="export"></button><button id="bImp" data-i="import"></button><button id="bDl" data-i="exportFile"></button><input type="file" id="fJson" accept="application/json,.json" style="width:auto;max-width:100%"></div></div>
+<div class="card"><h2 data-i="tts"></h2><label data-i="provider"></label><select id="sProv"><option value="device">Device voice (free / offline)</option><option value="cloud">Cloud TTS adapter</option></select>
+<div id="cloudBox" hidden=""><label>Endpoint URL (POST)</label><input type="text" id="sCUrl" placeholder="https://your-proxy.example.com/tts"><div class="g2"><div><label>Voice ID</label><input type="text" id="sCVoice"></div><div><label>Speed</label><input type="text" id="sCSpeed" placeholder="1.0"></div></div><div class="mu" data-i="cloudNote"></div><div class="row"><button class="p" id="bCSave" data-i="save2"></button><button id="bCClear" data-i="clearCache"></button></div></div></div>
+<div class="card"><h2 data-i="ai"></h2><div class="mu" data-i="aiNote"></div><label>Backend proxy URL (optional)</label><input type="text" id="sAUrl" placeholder="https://your-proxy.example.com/refine"><div class="row"><button class="p" id="bASave" data-i="save2"></button></div></div>
+<div class="card"><h2 data-i="pwa"></h2><div class="mu" data-i="pwaNote"></div><div class="row"><button class="p" id="bPwa" data-i="pwaBtn"></button></div><div class="mu" data-i="httpsNote"></div></div>
+</section>
+</main>
+<nav id="nav"><button data-tab="lib"></button><button data-tab="imp"></button><button data-tab="ply"></button><button data-tab="set"></button></nav>
+<div id="toast" hidden=""></div>
+<div id="modal" hidden="" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:420px;margin:0"><div id="mMsg"></div><div class="row"><button class="p" id="mYes" data-i="yes"></button><button id="mNo" data-i="no"></button></div></div></div>
+
+<script>
+const SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML; // page source snapshot (before rendering), reused for the PWA bundle
+/* ===== PadhCast brand marks: flat vector, no raster, no watermark ===== */
+const ICON_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#0f6e56"/><g transform="scale(.265)"><path d="M668 612C560 705 502 840 502 970C502 1040 520 1110 552 1185" fill="none" stroke="#5dcaa5" stroke-width="52" stroke-linecap="round"/><path d="M735 697C650 770 612 870 612 965C612 1060 650 1140 712 1195" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round"/><path d="M600 528C470 634 394 800 394 965C394 1135 470 1225 640 1255C790 1275 890 1320 966 1388" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M475 1288C550 1320 640 1318 720 1322C820 1328 885 1352 912 1388L925 1425C880 1385 700 1335 420 1395Z" fill="#f6f5f1"/><rect x="840" y="895" width="25" height="140" rx="12.5" fill="#5dcaa5"/><rect x="796" y="835" width="25" height="260" rx="12.5" fill="#f6f5f1"/><rect x="752" y="913" width="25" height="105" rx="12.5" fill="#5dcaa5"/><rect x="709" y="927" width="25" height="76" rx="12.5" fill="#f6f5f1"/><g transform="translate(1932 0) scale(-1 1)"><path d="M668 612C560 705 502 840 502 970C502 1040 520 1110 552 1185" fill="none" stroke="#5dcaa5" stroke-width="52" stroke-linecap="round"/><path d="M735 697C650 770 612 870 612 965C612 1060 650 1140 712 1195" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round"/><path d="M600 528C470 634 394 800 394 965C394 1135 470 1225 640 1255C790 1275 890 1320 966 1388" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M475 1288C550 1320 640 1318 720 1322C820 1328 885 1352 912 1388L925 1425C880 1385 700 1335 420 1395Z" fill="#f6f5f1"/><rect x="840" y="895" width="25" height="140" rx="12.5" fill="#5dcaa5"/><rect x="796" y="835" width="25" height="260" rx="12.5" fill="#f6f5f1"/><rect x="752" y="913" width="25" height="105" rx="12.5" fill="#5dcaa5"/><rect x="709" y="927" width="25" height="76" rx="12.5" fill="#f6f5f1"/></g><polygon points="912 902 1030 970 912 1038" fill="#5dcaa5" stroke="#5dcaa5" stroke-width="26" stroke-linejoin="round"/><path d="M925 1425L1007 1425L988 1396L966 1380L944 1396Z" fill="#f6f5f1"/></g></svg>';
+const MARK_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="32" height="32"><rect width="512" height="512" rx="96" fill="#0f6e56"/><g transform="scale(.265)"><path d="M668 612C560 705 502 840 502 970C502 1040 520 1110 552 1185" fill="none" stroke="#5dcaa5" stroke-width="52" stroke-linecap="round"/><path d="M735 697C650 770 612 870 612 965C612 1060 650 1140 712 1195" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round"/><path d="M600 528C470 634 394 800 394 965C394 1135 470 1225 640 1255C790 1275 890 1320 966 1388" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M475 1288C550 1320 640 1318 720 1322C820 1328 885 1352 912 1388L925 1425C880 1385 700 1335 420 1395Z" fill="#f6f5f1"/><rect x="840" y="895" width="25" height="140" rx="12.5" fill="#5dcaa5"/><rect x="796" y="835" width="25" height="260" rx="12.5" fill="#f6f5f1"/><rect x="752" y="913" width="25" height="105" rx="12.5" fill="#5dcaa5"/><rect x="709" y="927" width="25" height="76" rx="12.5" fill="#f6f5f1"/><g transform="translate(1932 0) scale(-1 1)"><path d="M668 612C560 705 502 840 502 970C502 1040 520 1110 552 1185" fill="none" stroke="#5dcaa5" stroke-width="52" stroke-linecap="round"/><path d="M735 697C650 770 612 870 612 965C612 1060 650 1140 712 1195" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round"/><path d="M600 528C470 634 394 800 394 965C394 1135 470 1225 640 1255C790 1275 890 1320 966 1388" fill="none" stroke="#f6f5f1" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/><path d="M475 1288C550 1320 640 1318 720 1322C820 1328 885 1352 912 1388L925 1425C880 1385 700 1335 420 1395Z" fill="#f6f5f1"/><rect x="840" y="895" width="25" height="140" rx="12.5" fill="#5dcaa5"/><rect x="796" y="835" width="25" height="260" rx="12.5" fill="#f6f5f1"/><rect x="752" y="913" width="25" height="105" rx="12.5" fill="#5dcaa5"/><rect x="709" y="927" width="25" height="76" rx="12.5" fill="#f6f5f1"/></g><polygon points="912 902 1030 970 912 1038" fill="#5dcaa5" stroke="#5dcaa5" stroke-width="26" stroke-linejoin="round"/><path d="M925 1425L1007 1425L988 1396L966 1380L944 1396Z" fill="#f6f5f1"/></g></svg>';
+/* ===== Config / Languages ===== */
+const LANGS=[["hi-IN","हिन्दी"],["en-IN","English"],["bn-IN","বাংলা"],["mr-IN","मराठी"],["te-IN","తెలుగు"],["ta-IN","தமிழ்"],["gu-IN","ગુજરાતી"],["ur-IN","اردو"],["kn-IN","ಕನ್ನಡ"],["or-IN","ଓଡ଼ିଆ"],["ml-IN","മലയാളം"],["pa-IN","ਪੰਜਾਬੀ"],["as-IN","অসমীয়া"],["mai-IN","मैथिली"],["sat-IN","ᱥᱟᱱᱛᱟᱲᱤ"],["ks-IN","کٲشُر"],["ne-IN","नेपाली"],["kok-IN","कोंकणी"],["sd-IN","سنڌي"],["doi-IN","डोगरी"],["mni-IN","মৈতৈলোন্"],["brx-IN","बड़ो"],["sa-IN","संस्कृतम्"]];
+const RTL=["ur","ks","sd"];
+const LEVELS=["School (Class 6–9)","Class 10 Board","Class 12 Board","University / College","Competitive / Other"];
+/* Spoken words per language. Missing languages and missing fields fall back to English. */
+const W0={pt:"point",pc:"percent",rs:"rupees",cr:"crore",lk:"lakh",to:"to",eq:"equals",pl:"plus",ar:"gives",dc:"degrees Celsius",kh:"kilometres per hour"};
+const WORDS={en:W0,
+hi:{pt:"दशमलव",pc:"प्रतिशत",rs:"रुपये",cr:"करोड़",lk:"लाख",to:"से",eq:"बराबर",pl:"जमा",ar:"देता है",dc:"डिग्री सेल्सियस",kh:"किलोमीटर प्रति घंटा"},
+bn:{pt:"দশমিক",pc:"শতাংশ",rs:"টাকা",cr:"কোটি",lk:"লক্ষ"},
+mr:{pt:"दशांश",pc:"टक्के",rs:"रुपये",cr:"कोटी",lk:"लाख"},
+te:{pt:"దశాంశం",pc:"శాతం",rs:"రూపాయలు",cr:"కోట్లు",lk:"లక్షలు"},
+ta:{pt:"தசமம்",pc:"சதவீதம்",rs:"ரூபாய்",cr:"கோடி",lk:"லட்சம்"},
+gu:{pt:"દશાંશ",pc:"ટકા",rs:"રૂપિયા",cr:"કરોડ",lk:"લાખ"},
+ur:{pt:"اعشاریہ",pc:"فیصد",rs:"روپے",cr:"کروڑ",lk:"لاکھ"},
+kn:{pt:"ದಶಮಾಂಶ",pc:"ಶೇಕಡಾ",rs:"ರೂಪಾಯಿ",cr:"ಕೋಟಿ",lk:"ಲಕ್ಷ"},
+ml:{pt:"ദശാംശം",pc:"ശതമാനം",rs:"രൂപ",cr:"കോടി",lk:"ലക്ഷം"},
+pa:{pt:"ਦਸ਼ਮਲਵ",pc:"ਪ੍ਰਤੀਸ਼ਤ",rs:"ਰੁਪਏ",cr:"ਕਰੋੜ",lk:"ਲੱਖ"},
+or:{pt:"ଦଶମିକ",pc:"ପ୍ରତିଶତ",rs:"ଟଙ୍କା",cr:"କୋଟି",lk:"ଲକ୍ଷ"}};
+const wordsFor=lang=>Object.assign({},W0,WORDS[(lang||"en").split("-")[0]]||{});
+/* Question / answer / heading detectors. Sources are shared with the standalone export. */
+const QSRC="^(?:Q[.: ]|Q\\d+[.:]|Question|प्र[.]|प्रश्न|सवाल|سوال|ਪ੍ਰਸ਼ਨ|ਸਵਾਲ|પ્રશ્ન|প্রশ্ন|கேள்வி|ప్రశ్న|ಪ್ರಶ್ನೆ|ചോദ്യം|ପ୍ରଶ୍ନ)";
+const ASRC="^(?:A[.:]|Ans|उत्तर|जवाब|جواب|ਉੱਤਰ|ਜਵਾਬ|જવાબ|উত্তর|பதில்|సమాధానం|జవాబు|ಉತ್ತರ|ഉത്തരം|ଉତ୍ତର)";
+const QRE=new RegExp(QSRC,"iu"),ARE=new RegExp(ASRC,"iu");
+const HEAD=/^(?:#{1,3}\s|(?:अध्यायः|अध्याय|भाग|इकाई|অধ্যায়|পাঠ|पाठ|பாடம்|అధ్యాయం|باب|سبق|ਅਧਿਆਇ|પ્રકરણ|ಅಧ್ಯಾಯ|അധ്യായം|ଅଧ୍ୟାୟ)(?![\p{L}\p{M}]))/u;
+const LAT=/^(?:Unit|UNIT|unit|Chapter|CHAPTER|chapter|Part|PART|part|Section|SECTION|section)\s*(?:\d+|[IVX]+\b|[:.\-])/;
+const NUMH=/^\d+(?:\.\d+)*[.)]\s+\p{L}/u;
+const NOISE=/^(page\s*\d+(\s*(of|\/)\s*\d+)?|[-–—]\s*\d+\s*[-–—]|\d{1,3})$/i;
+const KEEP=/^(true|false|yes|no|सत्य|असत्य|हाँ|हां|नहीं)$/i;
+const isHead=l=>HEAD.test(l)||LAT.test(l)||(NUMH.test(l)&&l.length<=80&&!/[.।?!]\s*$/.test(l));
+
+/* ===== i18n (add a UI language by adding one entry to REG; missing keys fall back to English) ===== */
+const I18N={en:{tagline:"Listen & Revise",lib:"Library",imp:"Import & Refine",ply:"Player",set:"Settings",title:"Title / Chapter",level:"Level",lang:"Study language",stream:"Board / University / Paper",subject:"Subject",exam:"Exam date (optional)",pdf:"Upload PDF",text:"Notes text",fmt:"Format: ## Section title, then one line per fact. Optional: display ||| spoken",refine:"Refine for audio",prompt:"Copy AI prompt",save:"Save to Library",clear:"Clear",nonote:"Open a note from the Library to start listening.",speed:"Speed",pitch:"Pitch",voice:"Voice",loop:"Loop",sleep:"Sleep timer",quiz:"Quiz mode, think time",starOnly:"Starred only",showSp:"Show spoken text",theme:"Theme",uilang:"App language",dict:"Pronunciation dictionary (WORD=spoken, one per line)",saveDict:"Save dictionary",backup:"Backup (JSON)",export:"Export (copy)",import:"Import from box",empty:"No notes yet. Use Import & Refine.",play:"Play",del:"Delete",edit:"Edit",days:"days left",today:"Exam today",saved:"Saved",copied:"Copied",nov:"No voice installed for this language. Try: install the OS voice pack, open in Chrome or Edge, or set up a Cloud TTS adapter in Settings.",scan:"No text found. This PDF looks scanned (image only). Paste OCR text instead.",offline:"PDF library could not load (offline?). Paste text instead.",quota:"Storage full",notes:"Notes",confirm:"Delete this note?",needText:"Add some text first",pdfOk:"PDF read: ",bad:"Invalid file",tts:"Voice engine",provider:"TTS provider",cloudNote:"Cloud audio is cached on this device, so each chunk is generated only once. The endpoint receives JSON {text, lang, voice, speed} and must return audio, or JSON {audio: base64, mime}. Use your own HTTPS proxy and never put API keys in this page.",save2:"Save",clearCache:"Clear audio cache",ai:"AI refiner (Tier 2)",aiNote:"Use Refine with Claude (built in, where available) or connect your own backend proxy. Never paste API keys here; the backend must hold them. Local or http endpoints are for testing only.",pwa:"Install as app (PWA)",pwaNote:"Downloads a zip with index.html, manifest, service worker and icons. Host it on any HTTPS site, then use Add to Home Screen.",pwaBtn:"Download PWA bundle",exportFile:"Download file",exportHtml:"⬇ HTML",exportStar:"⬇ Starred HTML",claudeRefine:"Refine with Claude",backRefine:"Refine via backend",working:"Working…",aiDone:"Refined",aiFail:"AI refine failed",secWarn:"Warning: this endpoint is not HTTPS or is local. Use it only for testing and never send real keys. Continue?",cloudFail:"Cloud voice failed, using device voice for this line",cleared:"Cleared",yes:"OK",no:"Cancel",noDl:"Download not available here",noStars:"No starred lines in this note",noStarsDir:"No more starred lines in that direction",undo:"Undo",strip:"Strip repeated headers/footers (3+ times)",stripDone:"Removed {n} repeated lines",noTts:"Speech is not supported in this browser. Use Chrome or Edge, or set up a Cloud TTS adapter in Settings.",httpsNote:"Tip: host this file over HTTPS (GitHub Pages, Netlify or a local Live Server) for the most reliable PDF, storage and PWA behaviour. Opening it directly from file:// can limit these.",search:"Search title, subject, stream",allLevels:"All levels",allLangs:"All languages",sortRecent:"Sort: Recent",sortExam:"Sort: Exam soonest",resume:"Resume",dictLang:"Dictionary language",allStar:"All languages (*)",noMatch:"No notes match your filters.",noClaudeTip:"Tip: use Copy AI prompt with any AI chatbot, then paste the result back."},
+hi:{tagline:"सुनकर रिवीज़न",lib:"लाइब्रेरी",imp:"इम्पोर्ट",ply:"प्लेयर",set:"सेटिंग्स",title:"शीर्षक / अध्याय",level:"स्तर",lang:"अध्ययन भाषा",stream:"बोर्ड / विश्वविद्यालय / पेपर",subject:"विषय",exam:"परीक्षा तिथि (वैकल्पिक)",pdf:"PDF अपलोड करें",text:"नोट्स टेक्स्ट",fmt:"फ़ॉर्मेट: ## सेक्शन शीर्षक, फिर हर तथ्य अलग पंक्ति में। वैकल्पिक: दिखने वाला ||| बोला जाने वाला",refine:"ऑडियो के लिए साफ़ करें",prompt:"AI प्रॉम्प्ट कॉपी करें",save:"लाइब्रेरी में सहेजें",clear:"साफ़ करें",nonote:"सुनने के लिए लाइब्रेरी से कोई नोट खोलें।",speed:"गति",pitch:"पिच",voice:"आवाज़",loop:"दोहराएँ",sleep:"स्लीप टाइमर",quiz:"क्विज़ मोड, सोचने का समय",starOnly:"सिर्फ़ तारांकित",showSp:"बोला जाने वाला टेक्स्ट दिखाएँ",theme:"थीम",uilang:"ऐप भाषा",dict:"उच्चारण शब्दकोश (शब्द=उच्चारण, हर पंक्ति में एक)",saveDict:"शब्दकोश सहेजें",backup:"बैकअप (JSON)",export:"निर्यात (कॉपी)",import:"बॉक्स से आयात",empty:"अभी कोई नोट नहीं। इम्पोर्ट टैब इस्तेमाल करें।",play:"चलाएँ",del:"हटाएँ",edit:"संपादित करें",days:"दिन बाकी",today:"आज परीक्षा है",saved:"सहेजा गया",copied:"कॉपी हो गया",nov:"इस भाषा की आवाज़ इंस्टॉल नहीं है। फ़ोन की वॉइस सेटिंग में वॉइस पैक जोड़ें, Chrome/Edge में खोलें, या सेटिंग्स में Cloud TTS जोड़ें।",scan:"कोई टेक्स्ट नहीं मिला। PDF स्कैन की हुई लगती है। OCR टेक्स्ट पेस्ट करें।",offline:"PDF लाइब्रेरी लोड नहीं हुई (ऑफ़लाइन?)। टेक्स्ट पेस्ट करें।",quota:"स्टोरेज भर गया",notes:"नोट्स",confirm:"यह नोट हटाएँ?",needText:"पहले टेक्स्ट डालें",pdfOk:"PDF पढ़ा गया: ",bad:"गलत फ़ाइल",tts:"आवाज़ इंजन",provider:"TTS प्रदाता",cloudNote:"क्लाउड ऑडियो इसी डिवाइस पर कैश होता है, इसलिए हर हिस्सा एक ही बार बनता है। एंडपॉइंट को JSON {text, lang, voice, speed} मिलता है और उसे ऑडियो (या JSON {audio: base64, mime}) लौटाना होगा। अपना HTTPS प्रॉक्सी इस्तेमाल करें और API कुंजी कभी इस पेज में न डालें।",save2:"सहेजें",clearCache:"ऑडियो कैश साफ़ करें",ai:"AI रिफ़ाइनर (टियर 2)",aiNote:"Claude से रिफ़ाइन (बिल्ट-इन, जहाँ उपलब्ध हो) इस्तेमाल करें या अपना बैकएंड प्रॉक्सी जोड़ें। API कुंजी यहाँ कभी न डालें, कुंजी बैकएंड में रहनी चाहिए। लोकल या http एंडपॉइंट सिर्फ़ टेस्टिंग के लिए हैं।",pwa:"ऐप की तरह इंस्टॉल करें (PWA)",pwaNote:"index.html, मैनिफ़ेस्ट, सर्विस वर्कर और आइकन वाली zip फ़ाइल डाउनलोड होती है। इसे किसी HTTPS साइट पर रखें, फिर Add to Home Screen करें।",pwaBtn:"PWA बंडल डाउनलोड करें",exportFile:"फ़ाइल डाउनलोड",exportHtml:"⬇ HTML",exportStar:"⬇ तारांकित HTML",claudeRefine:"Claude से रिफ़ाइन करें",backRefine:"बैकएंड से रिफ़ाइन करें",working:"काम चल रहा है…",aiDone:"रिफ़ाइन हो गया",aiFail:"AI रिफ़ाइन विफल",secWarn:"चेतावनी: यह एंडपॉइंट HTTPS नहीं है या लोकल है। सिर्फ़ टेस्टिंग के लिए इस्तेमाल करें और असली कुंजी कभी न भेजें। जारी रखें?",cloudFail:"क्लाउड आवाज़ विफल, इस पंक्ति के लिए डिवाइस आवाज़ चल रही है",cleared:"साफ़ हो गया",yes:"ठीक है",no:"रद्द करें",noDl:"यहाँ डाउनलोड उपलब्ध नहीं है",noStars:"इस नोट में कोई तारांकित पंक्ति नहीं है",noStarsDir:"उस दिशा में और तारांकित पंक्तियाँ नहीं हैं",undo:"पूर्ववत करें",strip:"दोहराए गए हेडर/फ़ुटर हटाएँ (3+ बार)",stripDone:"{n} दोहराई गई पंक्तियाँ हटाई गईं",noTts:"इस ब्राउज़र में आवाज़ (speech) सपोर्ट नहीं है। Chrome या Edge इस्तेमाल करें, या सेटिंग्स में Cloud TTS जोड़ें।",httpsNote:"सुझाव: PDF, स्टोरेज और PWA के सबसे भरोसेमंद अनुभव के लिए इस फ़ाइल को HTTPS पर होस्ट करें (GitHub Pages, Netlify या लोकल Live Server)। file:// से सीधे खोलने पर ये सीमित हो सकते हैं।",search:"शीर्षक, विषय, स्ट्रीम खोजें",allLevels:"सभी स्तर",allLangs:"सभी भाषाएँ",sortRecent:"क्रम: हाल के",sortExam:"क्रम: परीक्षा सबसे पास",resume:"जारी रखें",dictLang:"शब्दकोश की भाषा",allStar:"सभी भाषाएँ (*)",noMatch:"फ़िल्टर से कोई नोट नहीं मिला।",noClaudeTip:"सुझाव: किसी भी AI चैटबॉट में AI प्रॉम्प्ट कॉपी करके चलाएँ, फिर नतीजा यहाँ पेस्ट करें।"}};
+const REG={mr:["मराठी",{lib:"ग्रंथालय",imp:"आयात",ply:"प्लेयर",set:"सेटिंग्ज",save:"जतन करा",play:"चालवा",del:"हटवा",edit:"संपादित करा",speed:"गती",voice:"आवाज",theme:"थीम",uilang:"अॅप भाषा",empty:"अजून नोट्स नाहीत."}],bn:["বাংলা",{lib:"লাইব্রেরি",imp:"ইমপোর্ট",ply:"প্লেয়ার",set:"সেটিংস",save:"সংরক্ষণ করুন",play:"চালান",del:"মুছুন",edit:"সম্পাদনা",speed:"গতি",voice:"কণ্ঠ",theme:"থিম",uilang:"অ্যাপের ভাষা",empty:"এখনও কোনো নোট নেই।"}],ta:["தமிழ்",{lib:"நூலகம்",imp:"இறக்குமதி",ply:"பிளேயர்",set:"அமைப்புகள்",save:"சேமி",play:"இயக்கு",del:"நீக்கு",edit:"திருத்து",speed:"வேகம்",voice:"குரல்",theme:"தீம்",uilang:"ஆப் மொழி",empty:"இன்னும் குறிப்புகள் இல்லை."}],te:["తెలుగు",{lib:"లైబ్రరీ",imp:"దిగుమతి",ply:"ప్లేయర్",set:"సెట్టింగ్‌లు",save:"సేవ్ చేయి",play:"ప్లే",del:"తొలగించు",edit:"సవరించు",speed:"వేగం",voice:"వాయిస్",theme:"థీమ్",uilang:"యాప్ భాష",empty:"ఇంకా నోట్స్ లేవు."}],gu:["ગુજરાતી",{lib:"લાઇબ્રેરી",imp:"આયાત",ply:"પ્લેયર",set:"સેટિંગ્સ",save:"સાચવો",play:"ચલાવો",del:"કાઢી નાખો",edit:"સંપાદિત કરો",speed:"ઝડપ",voice:"અવાજ",theme:"થીમ",uilang:"એપ ભાષા",empty:"હજુ કોઈ નોંધ નથી."}],kn:["ಕನ್ನಡ",{lib:"ಗ್ರಂಥಾಲಯ",imp:"ಆಮದು",ply:"ಪ್ಲೇಯರ್",set:"ಸೆಟ್ಟಿಂಗ್‌ಗಳು",save:"ಉಳಿಸಿ",play:"ಪ್ಲೇ",del:"ಅಳಿಸಿ",edit:"ಸಂಪಾದಿಸಿ",speed:"ವೇಗ",voice:"ಧ್ವನಿ",theme:"ಥೀಮ್",uilang:"ಆ್ಯಪ್ ಭಾಷೆ",empty:"ಇನ್ನೂ ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ."}],ml:["മലയാളം",{lib:"ലൈബ്രറി",imp:"ഇറക്കുമതി",ply:"പ്ലെയർ",set:"ക്രമീകരണങ്ങൾ",save:"സേവ് ചെയ്യുക",play:"പ്ലേ",del:"ഇല്ലാതാക്കുക",edit:"എഡിറ്റ്",speed:"വേഗത",voice:"ശബ്ദം",theme:"തീം",uilang:"ആപ്പ് ഭാഷ",empty:"കുറിപ്പുകളൊന്നുമില്ല."}],pa:["ਪੰਜਾਬੀ",{lib:"ਲਾਇਬ੍ਰੇਰੀ",imp:"ਇੰਪੋਰਟ",ply:"ਪਲੇਅਰ",set:"ਸੈਟਿੰਗਜ਼",save:"ਸੰਭਾਲੋ",play:"ਚਲਾਓ",del:"ਹਟਾਓ",edit:"ਸੋਧੋ",speed:"ਗਤੀ",voice:"ਆਵਾਜ਼",theme:"ਥੀਮ",uilang:"ਐਪ ਭਾਸ਼ਾ",empty:"ਅਜੇ ਕੋਈ ਨੋਟ ਨਹੀਂ।"}],ur:["اردو",{lib:"لائبریری",imp:"امپورٹ",ply:"پلیئر",set:"سیٹنگز",save:"محفوظ کریں",play:"چلائیں",del:"حذف کریں",edit:"ترمیم",speed:"رفتار",voice:"آواز",theme:"تھیم",uilang:"ایپ کی زبان",empty:"ابھی کوئی نوٹ نہیں۔"}]};
+Object.keys(REG).forEach(k=>I18N[k]=REG[k][1]);
+const DEF_CFG={theme:"system",ui:"en",rate:0.9,pitch:1,qt:5,dicts:{hi:{GSDP:"जी एस डी पी",MSP:"एम एस पी",CBSE:"सी बी एस ई"}},voices:{},prov:"device",cUrl:"",cVoice:"",cSpeed:"1.0",aUrl:""};
+const LEGACY_DICT={GSDP:"जी एस डी पी",MSP:"एम एस पी",CBSE:"सी बी एस ई"};
+let S={notes:[],cfg:JSON.parse(JSON.stringify(DEF_CFG)),pos:{},stars:{}};
+const t=k=>(I18N[S.cfg.ui]&&I18N[S.cfg.ui][k])||I18N.en[k]||k;
+const $=id=>document.getElementById(id);
+const unfence=s=>(s||"").replace(/^```\w*\n?/,"").replace(/\n?```\s*$/,"").trim();
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+
+/* ===== Storage: IndexedDB "studyaudio" (state + cloud audio cache) with localStorage "arp1" fallback ===== */
+let _db=null,_pt=0;
+function idb(){return _db||(_db=new Promise((ok,no)=>{try{const r=indexedDB.open("studyaudio",1);r.onupgradeneeded=()=>{r.result.createObjectStore("kv");r.result.createObjectStore("audio")};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))}
+async function kv(store,mode,fn){const d=await idb();return new Promise((ok,no)=>{const tx=d.transaction(store,mode);const rq=fn(tx.objectStore(store));tx.oncomplete=()=>ok(rq&&rq.result);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error)})}
+function persist(){clearTimeout(_pt);_pt=setTimeout(async()=>{try{await kv("kv","readwrite",s=>s.put(JSON.parse(JSON.stringify(S)),"S"))}catch(e){try{localStorage.setItem("arp1",JSON.stringify(S))}catch(e2){toast(t("quota"))}}},80)}
+function toast(m){const e=$("toast");e.textContent=m;e.hidden=false;clearTimeout(toast.x);toast.x=setTimeout(()=>e.hidden=true,2200)}
+/* Config migration: flat dict -> dicts{hi}, single voice -> voices{"*"} */
+function normCfg(raw){raw=raw||{};const ld=raw.dict&&typeof raw.dict==="object"?raw.dict:null;const c=Object.assign({},DEF_CFG,raw);
+ c.dicts=(raw.dicts&&typeof raw.dicts==="object")?raw.dicts:(ld?{hi:Object.assign({},ld)}:JSON.parse(JSON.stringify(DEF_CFG.dicts)));
+ c.voices=Object.assign({},raw.voices||{});if(typeof raw.voice==="string"&&raw.voice&&!c.voices["*"])c.voices["*"]=raw.voice;
+ delete c.dict;delete c.voice;return {c,ld}}
+function lineIds(n){const seen={};n.sections.forEach(s=>s.lines.forEach(l=>{const b=hash(String(l.d).toLowerCase().replace(/\s+/g," ").trim());seen[b]=(seen[b]||0)+1;l.id=b+(seen[b]>1?"-"+seen[b]:"")}))}
+/* Old spoken() algorithm, used only to tell auto lines from manual overrides in v1 data */
+function legacySpoken(d,lang,dict){const p=(lang||"en").split("-")[0],w=p==="hi"?WORDS.hi:WORDS.en;let s=d;
+ s=s.replace(/₹\s?([\d,]+(?:\.\d+)?)\s*(crore|cr|करोड़|lakh|लाख)?/gi,(m,n,u)=>n+" "+(u?(/^cr/i.test(u)?w.cr:/^lakh$/i.test(u)?w.lk:u)+" ":"")+w.rs);
+ s=s.replace(/(\d),(?=\d)/g,"$1").replace(/(\d)\.(\d)/g,"$1 "+w.pt+" $2").replace(/%/g," "+w.pc+" ");
+ Object.keys(dict||{}).sort((a,b)=>b.length-a.length).forEach(k=>{const v=dict[k];if(/^\w+$/.test(k))s=s.replace(new RegExp("\\b"+k+"\\b","g"),v);else s=s.split(k).join(v)});
+ return s.replace(/\s+/g," ").trim()}
+/* Per-note upgrade: manual flag, stable line ids, star-key migration (legacy "si_li" -> line id) */
+function fixNote(n,ld){n.sections=Array.isArray(n.sections)?n.sections:parse(n.text||"",n.lang);
+ n.sections.forEach(s=>s.lines.forEach(l=>{if(l.m===undefined)l.m=String(l.s||"")!==legacySpoken(l.d,n.lang,ld||LEGACY_DICT);if(!l.m)l.s=spoken(l.d,n.lang)}));
+ lineIds(n);const m=S.stars[n.id];
+ if(m)Object.keys(m).forEach(k=>{const p=k.match(/^(\d+)_(\d+)$/);if(p){const sc=n.sections[+p[1]],l=sc&&sc.lines[+p[2]];if(l)m[l.id]=1;delete m[k]}})}
+async function load(){let j=null;try{j=await kv("kv","readonly",s=>s.get("S"))}catch(e){}
+ if(!j){try{j=JSON.parse(localStorage.getItem("arp1"))}catch(e){}}
+ const nc=normCfg(j&&j.cfg);S.cfg=nc.c;
+ if(j&&Array.isArray(j.notes)){S=Object.assign({notes:[],pos:{},stars:{}},j,{cfg:nc.c});S.notes.forEach(n=>fixNote(n,nc.ld))}else S.notes=SAMPLES.map(s=>mk(s));
+ S.ver=2}
+
+/* ===== Notes: parse / spoken text / refiner ===== */
+const SAMPLES=[
+{id:"s_hi",title:"हरियाणा अर्थव्यवस्था (डेमो)",level:3,stream:"BA Sem 3",subject:"Economics",lang:"hi-IN",exam:"",text:"## भाग 1: त्वरित आँकड़े\nहरियाणा का GSDP 2025-26 में ₹13,67,769 करोड़ रहा, जिसमें 11.3% की वृद्धि हुई।\nसेवा क्षेत्र का योगदान 54% है।\nराज्य का राजकोषीय घाटा GSDP का लगभग 2.65% है।\n## भाग 2: प्रश्न उत्तर\nप्रश्न: हरियाणा की साक्षरता दर कितनी है?\nउत्तर: साक्षरता दर 75.55% है।\nप्रश्न: MSP का पूरा नाम क्या है?\nउत्तर: न्यूनतम समर्थन मूल्य।"},
+{id:"s_en",title:"Photosynthesis (Demo)",level:2,stream:"CBSE",subject:"Science",lang:"en-IN",exam:"",text:"## Key Concepts\nPhotosynthesis converts light energy into chemical energy inside chloroplasts.\nThe overall equation is 6CO2 + 6H2O → C6H12O6 + 6O2.\nThe ideal temperature is about 25 °C, and CBSE Class 10 covers it in Life Processes.\n## Quick Q&A\nQ: Which pigment absorbs light for photosynthesis?\nA: Chlorophyll absorbs mostly red and blue light.\nQ: Which gas is released as a by-product?\nA: Oxygen is released, and it makes up about 20.9% of air."}];
+function dictFor(lang){const p=(lang||"en").split("-")[0],D=S.cfg.dicts||{};return Object.assign({},D["*"],D[p])}
+/* Display text -> TTS-friendly text */
+function spoken(d,lang){const w=wordsFor(lang);let s=d;
+ s=s.replace(/₹\s?([\d,]+(?:\.\d+)?)\s*(crore|cr|करोड़|lakh|लाख)?/gi,(m,n,u)=>n+" "+(u?(/^cr/i.test(u)?w.cr:/^lakh$/i.test(u)?w.lk:u)+" ":"")+w.rs);
+ s=s.replace(/\b(\d{4})\s*[-–]\s*(\d{2,4})\b/g,"$1 "+w.to+" $2");
+ s=s.replace(/(\d),(?=\d)/g,"$1").replace(/(\d)\.(\d)/g,"$1 "+w.pt+" $2").replace(/%/g," "+w.pc+" ");
+ s=s.replace(/°\s*C\b/g," "+w.dc+" ").replace(/\bkm\/h\b/gi," "+w.kh+" ").replace(/→|->/g," "+w.ar+" ").replace(/\s=\s/g," "+w.eq+" ").replace(/\s\+\s/g," "+w.pl+" ");
+ s=s.replace(/\b(\d*)((?:(?:He|Li|Be|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Fe|Cu|Zn|Ag|Au|Hg|Pb|B|C|N|O|F|P|S|K|H|I)\d*)+)\b/g,(m,c,f)=>/[A-Za-z]\d/.test(f)?((c?c+" ":"")+f.replace(/([A-Z][a-z]?)(\d*)/g,"$1 $2 ").trim()):m);
+ const dd=dictFor(lang);
+ Object.keys(dd).sort((a,b)=>b.length-a.length).forEach(k=>{const v=dd[k];if(/^\w+$/.test(k))s=s.replace(new RegExp("\\b"+k+"\\b","g"),v);else s=s.split(k).join(v)});
+ return s.replace(/\s+/g," ").replace(/\s+([,.;:!?।])/g,"$1").trim()}
+function parse(text,lang){const secs=[];(text||"").split("\n").forEach(l=>{l=l.trim();if(!l)return;
+ if(l.startsWith("## ")){secs.push({t:l.slice(3),lines:[]});return}
+ if(!secs.length)secs.push({t:t("notes"),lines:[]});
+ const i=l.indexOf("|||");let d=l,s="",m=false;
+ if(i>=0){d=l.slice(0,i).trim();s=l.slice(i+3).trim();m=!!s}
+ if(!d)return;if(!m)s=spoken(d,lang);
+ secs[secs.length-1].lines.push({d,s,m})});return secs}
+function mk(o){const n={id:o.id||Date.now().toString(36),title:o.title,level:o.level,stream:o.stream,subject:o.subject,lang:o.lang,exam:o.exam,text:o.text,sections:parse(o.text,o.lang)};lineIds(n);return n}
+function toText(n){return n.sections.map(s=>"## "+s.t+"\n"+s.lines.map(l=>l.d+(l.m?" ||| "+l.s:"")).join("\n")).join("\n")}
+/* Tier 1 refiner: offline rules. Never drops short lines unless the optional strip box is ticked. */
+function refine(raw,strip){
+ let x=raw.replace(/\r/g,"").replace(/https?:\/\/\S+/g,"").replace(/[•●▪◦■►]\s*/g,"").replace(/(\p{L})-\n(\p{L})/gu,"$1$2").replace(/[ \t\u00a0]+/g," ");
+ let ls=x.split("\n").map(s=>s.trim()).filter(s=>!NOISE.test(s));let removed=0;
+ if(strip){const cnt={};ls.forEach(s=>{if(s)cnt[s]=(cnt[s]||0)+1});
+  ls=ls.filter(s=>{if(s&&cnt[s]>=3&&s.length<60&&!isHead(s)&&!QRE.test(s)&&!ARE.test(s)&&!KEEP.test(s)&&!s.includes("|||")){removed++;return false}return true})}
+ refine.removed=removed;
+ const out=[];let buf="",hasHead=false;
+ const flush=()=>{if(!buf)return;const sn=buf.split(/(?<=[.।?!])\s+/);let cur="",w=0;
+  sn.forEach(s=>{cur+=(cur?" ":"")+s;w+=s.split(/\s+/).length;if(w>=15){out.push(cur);cur="";w=0}});
+  if(cur){if(w<6&&out.length&&!QRE.test(cur)&&!ARE.test(cur)&&!out[out.length-1].startsWith("## ")&&!out[out.length-1].includes("|||"))out[out.length-1]+=" "+cur;else out.push(cur)}buf=""};
+ ls.forEach(l=>{
+  if(!l){flush();return}
+  if(isHead(l)){flush();hasHead=true;out.push("## "+l.replace(/^#+\s*/,""));return}
+  if(l.includes("|||")){flush();out.push(l);return}
+  if(QRE.test(l)||ARE.test(l)){flush();buf=l;return}
+  buf+=(buf?" ":"")+l});
+ flush();
+ if(!out.length||!out[0].startsWith("## "))out.unshift("## "+t("notes"));
+ return out.join("\n")}
+function aiPrompt(raw,lang){const L=(LANGS.find(x=>x[0]===lang)||[,lang])[1];
+ return "You are an exam-notes editor. Convert the text below into structured exam revision notes in "+L+".\nOutput ONLY in this format:\n## Quick Facts (figures, formulas)\none short fact per line (15-30 words)\n## Short Q&A\nQ: question\nA: answer\n## Long Answers\none bullet point per line\nKeep every number exact. Write numbers and symbols so they are easy to speak aloud.\n\nTEXT:\n"+raw}
+
+/* ===== PDF parser (pdf.js from cdnjs, loaded on demand) ===== */
+function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok()};s.onerror=no;document.head.appendChild(s)})}
+async function readPdf(file){const m=$("pdfMsg");m.textContent="…";
+ try{await loadPdfJs()}catch(e){m.textContent=t("offline");return}
+ try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let all="";
+  for(let p=1;p<=pdf.numPages;p++){m.textContent=p+" / "+pdf.numPages;const c=await (await pdf.getPage(p)).getTextContent();let y=null,line="";
+   c.items.forEach(i=>{const yy=i.transform[5];if(y!==null&&Math.abs(yy-y)>3){all+=line+"\n";line=""}line+=i.str+(i.hasEOL?" ":"");y=yy});all+=line+"\n\n"}
+  if(all.replace(/\s/g,"").length<20*pdf.numPages){m.textContent=t("scan");return}
+  $("fText").value=all;m.textContent=t("pdfOk")+pdf.numPages;if(!$("fTitle").value)$("fTitle").value=file.name.replace(/\.pdf$/i,"")}
+ catch(e){m.textContent=t("bad")}}
+
+/* ===== Dialogs, downloads, ZIP ===== */
+let aud=null,curObjUrl=null;
+function ask(msg,cb){$("mMsg").textContent=msg;$("modal").hidden=false;$("mYes").onclick=()=>{$("modal").hidden=true;cb()};$("mNo").onclick=()=>{$("modal").hidden=true}}
+async function saveFile(name,data){let d=null;try{if(typeof claude!=="undefined")d=await claude.use("downloads")}catch(e){}
+ if(d){try{await d.save({filename:name,data});toast(t("saved"))}catch(e){if(!e||e.code!=="declined")toast(t("noDl"))}return}
+ try{const bl=data instanceof Blob?data:new Blob([data],{type:"text/plain"});const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();toast(t("saved"))}catch(e){toast(t("noDl"))}}
+const crcT=(()=>{const a=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;a.push(c>>>0)}return a})();
+function crc32(u){let c=-1;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0}
+/* Store-only ZIP. f.data may be a string or a Uint8Array. */
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ files.forEach(f=>{const nm=enc.encode(f.name),d=typeof f.data==="string"?enc.encode(f.data):f.data,crc=crc32(d);
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(lh.buffer),nm,d);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+d.length});
+ const csz=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+ return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/zip"})}
+/* PNG icons: ICON_SVG drawn onto an offscreen canvas (solid #0f6e56 full-bleed background) */
+function pngIcon(sz){return new Promise(res=>{try{const img=new Image();
+ img.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=sz;const x=c.getContext("2d");x.fillStyle="#0f6e56";x.fillRect(0,0,sz,sz);x.drawImage(img,0,0,sz,sz);
+  c.toBlob(async b=>res(b?new Uint8Array(await b.arrayBuffer()):null),"image/png")}catch(e){res(null)}};
+ img.onerror=()=>res(null);img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ICON_SVG)}catch(e){res(null)}})}
+async function pwaBundle(){let src=SRC;const h=src.indexOf("</head>");
+ if(h>0)src=src.slice(0,h).replace(/<link[^>]*rel="icon"[^>]*>/gi,"")+'<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f6e56"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">'+src.slice(h);
+ const b=src.lastIndexOf("</body>");
+ if(b>0)src=src.slice(0,b)+'<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js")<\/script>'+src.slice(b);
+ const p192=await pngIcon(192),p512=await pngIcon(512);
+ const icons=[{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}];if(p192)icons.push({src:"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"});if(p512)icons.push({src:"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any maskable"});
+ const man=JSON.stringify({name:"PadhCast",short_name:"PadhCast",start_url:"./index.html",display:"standalone",background_color:"#f6f5f1",theme_color:"#0f6e56",icons},null,2);
+ const cache=["./","./index.html","./manifest.webmanifest","./icon.svg"].concat(p192?["./icon-192.png"]:[],p512?["./icon-512.png"]:[]);
+ const sw='const C="padhcast-v3";self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll('+JSON.stringify(cache)+'))); self.skipWaiting()});self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x))))));self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&new URL(e.request.url).origin===location.origin){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match("./index.html"))))});';
+ const icon=ICON_SVG;
+ const files=[{name:"index.html",data:src},{name:"manifest.webmanifest",data:man},{name:"sw.js",data:sw},{name:"icon.svg",data:icon}];
+ if(p192)files.push({name:"icon-192.png",data:p192});if(p512)files.push({name:"icon-512.png",data:p512});
+ await saveFile("padhcast-pwa.zip",zip(files))}
+
+/* ===== Standalone offline HTML export (one note, zero dependencies) ===== */
+const STAND=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%230f6e56%22%2F%3E%3Cg%20transform%3D%22scale%28.265%29%22%3E%3Cpath%20d%3D%22M668%20612C560%20705%20502%20840%20502%20970C502%201040%20520%201110%20552%201185%22%20fill%3D%22none%22%20stroke%3D%22%235dcaa5%22%20stroke-width%3D%2252%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M735%20697C650%20770%20612%20870%20612%20965C612%201060%20650%201140%20712%201195%22%20fill%3D%22none%22%20stroke%3D%22%23f6f5f1%22%20stroke-width%3D%2252%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M600%20528C470%20634%20394%20800%20394%20965C394%201135%20470%201225%20640%201255C790%201275%20890%201320%20966%201388%22%20fill%3D%22none%22%20stroke%3D%22%23f6f5f1%22%20stroke-width%3D%2252%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M475%201288C550%201320%20640%201318%20720%201322C820%201328%20885%201352%20912%201388L925%201425C880%201385%20700%201335%20420%201395Z%22%20fill%3D%22%23f6f5f1%22%2F%3E%3Crect%20x%3D%22840%22%20y%3D%22895%22%20width%3D%2225%22%20height%3D%22140%22%20rx%3D%2212.5%22%20fill%3D%22%235dcaa5%22%2F%3E%3Crect%20x%3D%22796%22%20y%3D%22835%22%20width%3D%2225%22%20height%3D%22260%22%20rx%3D%2212.5%22%20fill%3D%22%23f6f5f1%22%2F%3E%3Crect%20x%3D%22752%22%20y%3D%22913%22%20width%3D%2225%22%20height%3D%22105%22%20rx%3D%2212.5%22%20fill%3D%22%235dcaa5%22%2F%3E%3Crect%20x%3D%22709%22%20y%3D%22927%22%20width%3D%2225%22%20height%3D%2276%22%20rx%3D%2212.5%22%20fill%3D%22%23f6f5f1%22%2F%3E%3Cg%20transform%3D%22translate%281932%200%29%20scale%28-1%201%29%22%3E%3Cpath%20d%3D%22M668%20612C560%20705%20502%20840%20502%20970C502%201040%20520%201110%20552%201185%22%20fill%3D%22none%22%20stroke%3D%22%235dcaa5%22%20stroke-width%3D%2252%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M735%20697C650%20770%20612%20870%20612%20965C612%201060%20650%201140%20712%201195%22%20fill%3D%22none%22%20stroke%3D%22%23f6f5f1%22%20stroke-width%3D%2252%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M600%20528C470%20634%20394%20800%20394%20965C394%201135%20470%201225%20640%201255C790%201275%20890%201320%20966%201388%22%20fill%3D%22none%22%20stroke%3D%22%23f6f5f1%22%20stroke-width%3D%2252%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M475%201288C550%201320%20640%201318%20720%201322C820%201328%20885%201352%20912%201388L925%201425C880%201385%20700%201335%20420%201395Z%22%20fill%3D%22%23f6f5f1%22%2F%3E%3Crect%20x%3D%22840%22%20y%3D%22895%22%20width%3D%2225%22%20height%3D%22140%22%20rx%3D%2212.5%22%20fill%3D%22%235dcaa5%22%2F%3E%3Crect%20x%3D%22796%22%20y%3D%22835%22%20width%3D%2225%22%20height%3D%22260%22%20rx%3D%2212.5%22%20fill%3D%22%23f6f5f1%22%2F%3E%3Crect%20x%3D%22752%22%20y%3D%22913%22%20width%3D%2225%22%20height%3D%22105%22%20rx%3D%2212.5%22%20fill%3D%22%235dcaa5%22%2F%3E%3Crect%20x%3D%22709%22%20y%3D%22927%22%20width%3D%2225%22%20height%3D%2276%22%20rx%3D%2212.5%22%20fill%3D%22%23f6f5f1%22%2F%3E%3C%2Fg%3E%3Cpolygon%20points%3D%22912%20902%201030%20970%20912%201038%22%20fill%3D%22%235dcaa5%22%20stroke%3D%22%235dcaa5%22%20stroke-width%3D%2226%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M925%201425L1007%201425L988%201396L966%201380L944%201396Z%22%20fill%3D%22%23f6f5f1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style>:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--ac:#0f6e56;--ac2:#e1f5ee;--bd:#dedcd3}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161715;--card:#222320;--tx:#ecebe5;--mu:#9a998f;--ac:#5dcaa5;--ac2:#12332a;--bd:#3a3b36}}:root[data-theme=dark]{--bg:#161715;--card:#222320;--tx:#ecebe5;--mu:#9a998f;--ac:#5dcaa5;--ac2:#12332a;--bd:#3a3b36}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 system-ui,-apple-system,"Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Noto Sans Telugu","Noto Nastaliq Urdu",sans-serif;padding:10px 14px max(20px,env(safe-area-inset-bottom))}.w{max-width:720px;margin:auto}h1{font-size:19px}.p{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:10px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}label{font-size:13px;color:var(--mu)}button,select{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px}button.m{background:var(--ac);color:#fff;border-color:var(--ac)}input[type=range]{accent-color:var(--ac)}details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;overflow:hidden}summary{padding:10px 14px;font-weight:600}details.on summary{background:var(--ac2);color:var(--ac)}.l{display:flex;gap:8px;padding:6px 14px;border-top:1px solid var(--bd)}.l .t{flex:1;cursor:pointer}.l.c{background:var(--ac2);box-shadow:inset 3px 0 0 var(--ac)}.s{opacity:.35;cursor:pointer}.s.y{opacity:1;color:#e0a100}</style></head><body><div class="w"><h1 id="h" dir="auto"></h1><div class="p"><div id="i" style="font-size:13px;color:var(--mu)"></div>
+<div class="r"><button id="a">⏮</button><button id="b" class="m">▶</button><button id="c">⏭</button><button id="th"></button></div>
+<div class="r"><label>Speed <b id="xv"></b><br><input type="range" id="x" min="0.6" max="2" step="0.1" value="0.9"></label><label>Pitch <b id="yv"></b><br><input type="range" id="y" min="0.8" max="1.2" step="0.1" value="1"></label></div>
+<div class="r"><select id="v"></select><select id="lp"><option value="off">Loop: off</option><option value="line">Loop: line</option><option value="section">Loop: section</option><option value="all">Loop: all</option></select><select id="sl"><option value="0">Sleep: off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div>
+<div class="r"><label><input type="checkbox" id="q"> Quiz 5s</label><label><input type="checkbox" id="sx"> Spoken text</label><label><input type="checkbox" id="so"> Starred only</label></div></div><div id="s" dir="__RTL__"></div><div style="text-align:center;color:var(--mu);font-size:12px;margin:18px 0 4px">PadhCast</div></div>
+<script>var D=__DATA__,QR=new RegExp(__QSRC__,"iu"),syn=window.speechSynthesis,$=function(i){return document.getElementById(i)};
+var F=[],ix=0,pl=false,tk=0,vs=[],qt=null,slp=0,st={},KEY="sa_"+hs(D.title);
+function hs(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+document.title=D.title+" – PadhCast";$("h").textContent=D.title;
+var TH="auto";try{TH=localStorage.getItem("sa_theme")||"auto"}catch(e){}
+function ap(){var r=document.documentElement;if(TH==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",TH);$("th").textContent="Theme: "+TH}
+$("th").onclick=function(){TH=TH==="auto"?"light":TH==="light"?"dark":"auto";try{localStorage.setItem("sa_theme",TH)}catch(e){}ap()};ap();
+D.sections.forEach(function(sc,si){var d=document.createElement("details"),m=document.createElement("summary");m.textContent=sc.t;m.dir="auto";d.appendChild(m);
+ sc.lines.forEach(function(l){var e=document.createElement("div"),tx=document.createElement("span"),s=document.createElement("span"),k=F.length;e.className="l";tx.className="t";tx.textContent=l.d;s.className="s"+(st[l.id]?" y":"");s.textContent="★";
+  tx.onclick=function(){ix=k;pl=true;$("b").textContent="⏸";say()};
+  s.onclick=function(){if(st[l.id])delete st[l.id];else st[l.id]=1;s.classList.toggle("y",!!st[l.id]);sv()};
+  e.appendChild(tx);e.appendChild(s);d.appendChild(e);F.push({s:l.s,d:l.d,id:l.id,si:si,e:e,g:d,t:tx})});$("s").appendChild(d)});
+function fem(v){return /swara|kalpana|lekha|female|heera|neerja|natural|google/i.test(v.name)?1:0}
+function lv(){var p=D.lang.split("-")[0],o=$("v");vs=syn?syn.getVoices().filter(function(v){return v.lang.toLowerCase().replace("_","-").indexOf(p)===0}):[];vs.sort(function(a,b){return fem(b)-fem(a)});
+ o.innerHTML="";vs.forEach(function(v,i){var x=document.createElement("option");x.value=i;x.textContent=v.name+(fem(v)?" ♀":"");o.appendChild(x)})}
+if(syn){lv();syn.onvoiceschanged=lv}else{$("i").textContent="Speech is not supported in this browser. Use Chrome or Edge.";$("b").disabled=true}
+function ok(k){return !$("so").checked||st[F[k].id]}
+function mk(){var c=document.querySelectorAll(".c,.on"),i;for(i=0;i<c.length;i++)c[i].classList.remove("c","on");var f=F[ix];if(!f)return;f.e.classList.add("c");f.g.classList.add("on");f.g.open=true;f.e.scrollIntoView({block:"center",behavior:"smooth"});if(syn)$("i").textContent=(ix+1)+" / "+F.length}
+function ch(s){if(s.length<=220)return[s];var p=s.match(/[^.।?!;,]+[.।?!;,]*[ ]*/g)||[s],o=[],c="";p.forEach(function(x){while(x.length>220){if(c){o.push(c);c=""}o.push(x.slice(0,220));x=x.slice(220)}if((c+x).length>220){o.push(c);c=x}else c+=x});if(c)o.push(c);return o}
+function say(){var my=++tk;clearTimeout(qt);syn.cancel();mk();var cs=ch(F[ix].s),n=0;function nx(){if(my!==tk)return;if(n>=cs.length){fin(my);return}var u=new SpeechSynthesisUtterance(cs[n++]);u.lang=D.lang;u.rate=+$("x").value;u.pitch=+$("y").value;var v=vs[$("v").value];if(v)u.voice=v;u.onend=nx;u.onerror=function(e){if(e.error==="interrupted"||e.error==="canceled")return;stp()};syn.speak(u)}setTimeout(nx,40)}
+function nxt(){var lp=$("lp").value,k=ix+1,sec=F[ix].si,j;if(lp==="line"&&ok(ix))return ix;while(k<F.length&&!ok(k))k++;
+ if(lp==="section"&&(k>=F.length||F[k].si!==sec)){for(j=0;j<F.length;j++)if(F[j].si===sec&&ok(j))return j;return k<F.length?k:-1}
+ if(k>=F.length){if(lp==="all"){for(j=0;j<F.length;j++)if(ok(j))return j}return -1}return k}
+function fin(my){if(slp&&Date.now()>slp){slp=0;$("sl").value="0";stp();return}var n=nxt();
+ if($("q").checked&&QR.test(F[ix].d)&&n===ix+1&&!QR.test(F[n].d)){qt=setTimeout(function(){if(my===tk)ad()},5000)}else ad()}
+function ad(){var n=nxt();if(n<0){stp();return}ix=n;say()}
+function stp(){pl=false;tk++;clearTimeout(qt);if(syn)syn.cancel();$("b").textContent="▶"}
+$("b").onclick=function(){if(pl)stp();else{pl=true;$("b").textContent="⏸";say()}};
+$("a").onclick=function(){if(ix>0){ix--;if(pl)say();else mk()}};$("c").onclick=function(){if(ix<F.length-1){ix++;if(pl)say();else mk()}};
+$("x").oninput=function(){$("xv").textContent=this.value+"x"};$("y").oninput=function(){$("yv").textContent=this.value};$("xv").textContent="0.9x";$("yv").textContent="1";
+$("x").onchange=function(){if(pl)say()};$("y").onchange=function(){if(pl)say()};$("v").onchange=function(){if(pl)say()};
+$("sl").onchange=function(){slp=+this.value?Date.now()+this.value*60000:0};
+$("so").onchange=function(){if(!this.checked)return;var j,k=-1;for(j=ix;j<F.length&&k<0;j++)if(st[F[j].id])k=j;for(j=ix-1;j>=0&&k<0;j--)if(st[F[j].id])k=j;
+ if(k<0){this.checked=false;$("i").textContent="No starred lines yet";return}
+ if(k!==ix){ix=k;if(pl)say();else mk()}};
+$("sx").onchange=function(){F.forEach(function(f){f.t.textContent=$("sx").checked?f.s:f.d})};
+document.addEventListener("keydown",function(e){if(/INPUT|SELECT/.test(document.activeElement.tagName))return;if(e.code==="Space"){e.preventDefault();$("b").click()}else if(e.key==="ArrowRight")$("c").click();else if(e.key==="ArrowLeft")$("a").click()});
+if(F.length)mk();
+<\/script></body></html>`;
+function exportHtml(n,only){let secs=n.sections;const sm=S.stars[n.id]||{};
+ if(only){secs=n.sections.map(s=>({t:s.t,lines:s.lines.filter(l=>sm[l.id])})).filter(s=>s.lines.length);if(!secs.length){toast(t("noStars"));return}}
+ const data=JSON.stringify({title:n.title+(only?" ★":""),lang:n.lang,sections:secs.map(s=>({t:s.t,lines:s.lines.map(l=>({d:l.d,s:l.s,id:l.id}))}))}).replace(/</g,"\\u003c");
+ const rtl=RTL.includes(n.lang.split("-")[0])?"rtl":"auto";
+ const html=STAND.replace("__RTL__",rtl).replace("__QSRC__",()=>JSON.stringify(QSRC)).replace("__DATA__",()=>data);
+ saveFile(n.title.replace(/[\\/:*?"<>|\s]+/g,"_")+(only?"_starred":"")+".html",html)}
+
+/* ===== Cloud TTS adapter (chunked, blob cache in IndexedDB) ===== */
+async function cloudKey(text){const raw=[S.cfg.cUrl,S.cfg.cVoice,S.cfg.cSpeed,cur.lang,text].join("|");if(!(window.crypto&&crypto.subtle))return raw;
+ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function cloudBlob(text){const key=await cloudKey(text);try{const hit=await kv("audio","readonly",s=>s.get(key));if(hit)return hit}catch(e){}
+ const r=await fetch(S.cfg.cUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,lang:cur.lang,voice:S.cfg.cVoice,speed:parseFloat(S.cfg.cSpeed)||1})});
+ if(!r.ok)throw new Error("HTTP "+r.status);let blob;const ct=r.headers.get("content-type")||"";
+ if(ct.includes("json")){const j=await r.json();const bin=atob(j.audio),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:j.mime||"audio/mpeg"})}else blob=await r.blob();
+ try{await kv("audio","readwrite",s=>s.put(blob,key))}catch(e){}return blob}
+function freeUrl(){if(curObjUrl){URL.revokeObjectURL(curObjUrl);curObjUrl=null}}
+function cloudSay(my,ch){let c=0;
+ let fell=false;
+ const fb=()=>{if(fell)return;fell=true;toast(t("cloudFail"));if(ttsOk())deviceSpeak(my,ch,c);else stop()};
+ const nx=async()=>{if(my!==tok||fell)return;if(c>=ch.length){after(my);return}
+  try{const blob=await cloudBlob(ch[c]);if(my!==tok)return;freeUrl();curObjUrl=URL.createObjectURL(blob);aud=new Audio(curObjUrl);aud.playbackRate=S.cfg.rate;
+   aud.onended=()=>{freeUrl();c++;if(my===tok)nx()};aud.onerror=()=>{freeUrl();if(my===tok)fb()};await aud.play()}
+  catch(e){if(my===tok)fb()}};
+ nx()}
+
+/* ===== Tier 2 AI refiner: built-in Claude, or your own backend proxy ===== */
+let undoSnap=null;
+function snapText(){undoSnap=$("fText").value;$("bUndo").hidden=false}
+function splitForAi(v){const o=[];let c="";v.split("\n").forEach(l=>{if((c+l).length>6000&&c){o.push(c);c=""}c+=l+"\n"});if(c.trim())o.push(c);return o}
+async function aiClaude(){const v=$("fText").value.trim();if(!v){toast(t("needText"));return}const m=$("aiMsg");
+ let sample=null;try{if(typeof claude!=="undefined")sample=await claude.use("sample")}catch(e){}
+ if(!sample){m.textContent=t("aiFail");return}
+ const parts=splitForAi(v);let out="";m.textContent=t("working");
+ try{for(let i=0;i<parts.length;i++){m.textContent=t("working")+" "+(i+1)+"/"+parts.length;const r=await sample(aiPrompt(parts[i],$("fLang").value));out+=(out?"\n":"")+unfence(r.text)}
+  snapText();$("fText").value=out.trim();m.textContent=t("aiDone")}catch(e){m.textContent=t("aiFail")+(e&&e.code?" ("+e.code+")":"")}}
+async function aiBackend(){const v=$("fText").value.trim();if(!v){toast(t("needText"));return}if(!S.cfg.aUrl){toast(t("aiNote"));return}
+ const run=async()=>{const m=$("aiMsg");m.textContent=t("working");
+  try{const r=await fetch(S.cfg.aUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:aiPrompt(v,$("fLang").value),text:v,lang:$("fLang").value})});
+   if(!r.ok)throw new Error("HTTP "+r.status);const ct=r.headers.get("content-type")||"";let out;
+   if(ct.includes("json")){const j=await r.json();out=j.text||j.output||j.result||(j.content&&j.content[0]&&j.content[0].text)||""}else out=await r.text();
+   if(!out)throw new Error("empty");snapText();$("fText").value=unfence(out);m.textContent=t("aiDone")}catch(e){m.textContent=t("aiFail")+": "+e.message}};
+ if(/^https:\/\//i.test(S.cfg.aUrl)&&!/localhost|127\.0\.|192\.168\./i.test(S.cfg.aUrl))run();else ask(t("secWarn"),run)}
+
+/* ===== TTS engine (device voice) ===== */
+const syn=window.speechSynthesis;
+let cur=null,flat=[],idx=0,playing=false,tok=0,voices=[],sleepAt=0,qTimer=null,tries=0;
+const ttsOk=()=>!!syn&&typeof SpeechSynthesisUtterance!=="undefined";
+const cloudOn=()=>S.cfg.prov==="cloud"&&!!S.cfg.cUrl;
+function chunk(s){if(s.length<=220)return [s];const parts=s.match(/[^.।?!;,]+[.।?!;,]*\s*/g)||[s];const o=[];let c="";
+ parts.forEach(p=>{while(p.length>220){if(c){o.push(c);c=""}o.push(p.slice(0,220));p=p.slice(220)}if((c+p).length>220){o.push(c);c=p}else c+=p});if(c)o.push(c);return o.filter(x=>x.trim())}
+function loadVoices(){const sel=$("voice"),b=$("banner");
+ if(ttsOk()){const pf=(cur?cur.lang:"hi-IN").split("-")[0];
+  voices=syn.getVoices().filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(pf));
+  const fem=v=>/swara|kalpana|lekha|female|heera|neerja|natural|google/i.test(v.name);voices.sort((a,b)=>fem(b)-fem(a));
+  sel.innerHTML="";voices.forEach((v,i)=>{const o=document.createElement("option");o.value=i;o.textContent=v.name+(fem(v)?" ♀":"");sel.appendChild(o)});
+  const pref=S.cfg.voices[pf]||S.cfg.voices["*"];const k=voices.findIndex(v=>v.name===pref);if(k>=0)sel.value=k}
+ else{voices=[];sel.innerHTML=""}
+ const none=!ttsOk()&&!cloudOn();$("bPlay").disabled=none;
+ b.hidden=!(none||(cur&&!cloudOn()&&!voices.length));b.textContent=none?t("noTts"):t("nov")}
+function pollVoices(){loadVoices();if(ttsOk()&&!voices.length&&tries++<10)setTimeout(pollVoices,500)}
+function say(){if(!cur||!flat.length)return;const my=++tok;clearTimeout(qTimer);$("qbar").hidden=true;
+ if(syn)syn.cancel();if(aud){aud.pause();aud=null}freeUrl();mark();savePos();
+ const ch=chunk(flat[idx].s);
+ if(cloudOn()){cloudSay(my,ch);return}
+ if(!ttsOk()){toast(t("noTts"));stop();return}
+ deviceSpeak(my,ch,0)}
+function deviceSpeak(my,ch,c){const nx=()=>{if(my!==tok)return;if(c>=ch.length){after(my);return}
+  const u=new SpeechSynthesisUtterance(ch[c++]);u.lang=cur.lang;u.rate=S.cfg.rate;u.pitch=S.cfg.pitch;const v=voices[$("voice").value];if(v)u.voice=v;
+  u.onend=nx;u.onerror=e=>{if(e.error==="interrupted"||e.error==="canceled")return;if(my===tok)stop()};syn.speak(u)};
+ setTimeout(nx,40)}
+function after(my){if(my!==tok)return;
+ if(sleepAt&&Date.now()>sleepAt){sleepAt=0;$("sleep").value="0";stop();return}
+ const n=nextIdx();
+ if($("cQuiz").checked&&QRE.test(flat[idx].d)&&n===idx+1&&n<flat.length&&!QRE.test(flat[n].d)){const q=$("qbar"),i=q.firstElementChild;q.hidden=false;i.style.transition="none";i.style.width="100%";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition="width "+S.cfg.qt+"s linear";i.style.width="0"}));
+  qTimer=setTimeout(()=>{if(my===tok)advance()},S.cfg.qt*1000);return}
+ advance()}
+const isStar=k=>!!(S.stars[cur.id]||{})[flat[k].lid];
+const anyStar=()=>cur&&flat.some((f,k)=>isStar(k));
+function nearestStar(i){for(let k=i;k<flat.length;k++)if(isStar(k))return k;for(let k=i-1;k>=0;k--)if(isStar(k))return k;return -1}
+function nextIdx(){const loop=$("loop").value,so=$("cStar").checked,ok=k=>!so||isStar(k);
+ if(loop==="line"&&ok(idx))return idx;
+ let n=idx+1;while(n<flat.length&&!ok(n))n++;
+ const sec=flat[idx].si;
+ if(loop==="section"&&(n>=flat.length||flat[n].si!==sec)){const f=flat.findIndex((x,k)=>x.si===sec&&ok(k));if(f>=0)return f;return n<flat.length?n:-1}
+ if(n>=flat.length){if(loop==="all")return flat.findIndex((x,k)=>ok(k));return -1}
+ return n}
+function advance(){const n=nextIdx();if(n<0){stop();return}idx=n;say()}
+function stop(){playing=false;tok++;clearTimeout(qTimer);if(aud){aud.pause();aud=null}freeUrl();if(syn)syn.cancel();$("bPlay").textContent="▶";$("qbar").hidden=true}
+function toggle(){if(!cur||$("bPlay").disabled)return;if(playing)stop();else{playing=true;$("bPlay").textContent="⏸";say()}}
+function step(d){if(!flat.length)return;let n;
+ if($("cStar").checked){n=idx;do{n+=d}while(n>=0&&n<flat.length&&!isStar(n));if(n<0||n>=flat.length){toast(t("noStarsDir"));return}}
+ else n=Math.max(0,Math.min(flat.length-1,idx+d));
+ idx=n;if(playing)say();else{mark();savePos()}}
+function go(i){idx=i;playing=true;$("bPlay").textContent="⏸";say()}
+function toggleStar(k){const f=flat[k],m=S.stars[cur.id]=S.stars[cur.id]||{};if(m[f.lid])delete m[f.lid];else m[f.lid]=1;persist();f.st.classList.toggle("y",!!m[f.lid]);updStarBtn()}
+function updStarBtn(){$("bHtmlStar").hidden=!(cur&&Object.keys(S.stars[cur.id]||{}).some(k=>flat.some(f=>f.lid===k)))}
+function savePos(){if(!cur)return;S.pos[cur.id]=idx;persist();$("pBar").style.width=(flat.length?(idx+1)/flat.length*100:0)+"%"}
+function mark(){document.querySelectorAll(".ln.cur").forEach(e=>e.classList.remove("cur"));document.querySelectorAll("details.on").forEach(e=>e.classList.remove("on"));
+ const f=flat[idx];if(!f)return;f.el.classList.add("cur");f.det.classList.add("on");f.det.open=true;f.el.scrollIntoView({block:"center",behavior:"smooth"});
+ $("pInfo").textContent=cur.sections[f.si].t+" · "+(idx+1)+" / "+flat.length+" · "+[$("cQuiz").checked?"Quiz":"",$("loop").value!=="off"?"Loop "+$("loop").value:"",$("cStar").checked?"★":"",cloudOn()?"Cloud":"Device"].filter(Boolean).join(" · ");
+ if("mediaSession" in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:cur.sections[f.si].t})}catch(e){}}}
+
+/* ===== UI renderer ===== */
+function showTab(n){["lib","imp","ply","set"].forEach(k=>$("t-"+k).hidden=k!==n);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===n));
+ if(n==="lib")renderLib();window.scrollTo(0,0)}
+function fillSel(sel,items){const v=sel.value;sel.innerHTML="";items.forEach(x=>{const o=document.createElement("option");o.value=x[0];o.textContent=x[1];sel.appendChild(o)});if([...sel.options].some(o=>o.value===v))sel.value=v}
+function fillFilters(){fillSel($("lLevel"),[["",t("allLevels")]].concat(LEVELS.map((l,i)=>[String(i),l])));fillSel($("lLang"),[["",t("allLangs")]].concat(LANGS));fillSel($("lSort"),[["recent",t("sortRecent")],["exam",t("sortExam")]])}
+function applyI18n(){document.documentElement.lang=S.cfg.ui;document.documentElement.dir=S.cfg.ui==="ur"?"rtl":"ltr";document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+ document.querySelectorAll("nav button").forEach(b=>b.textContent=t(b.dataset.tab));fillFilters();fillDictLang()}
+function applyTheme(){const r=document.documentElement;if(S.cfg.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.cfg.theme)}
+const totalLines=n=>n.sections.reduce((a,s)=>a+s.lines.length,0);
+function renderLib(){const box=$("libList");box.innerHTML="";
+ const q=$("lSearch").value.trim().toLowerCase(),lv=$("lLevel").value,lg=$("lLang").value,so=$("lSort").value;
+ let list=S.notes.filter(n=>(!q||[n.title,n.subject,n.stream].join(" ").toLowerCase().includes(q))&&(lv===""||String(n.level)===lv)&&(lg===""||n.lang===lg));
+ if(so==="exam"){const today=new Date().setHours(0,0,0,0),dd=n=>n.exam?new Date(n.exam+"T00:00:00")-today:null;
+  list=list.slice().sort((a,b)=>{const x=dd(a),y=dd(b),ax=x!==null&&x>=0,ay=y!==null&&y>=0;if(ax&&ay)return x-y;if(ax)return -1;if(ay)return 1;return 0})}
+ if(!list.length){const d=document.createElement("div");d.className="card mu";d.textContent=S.notes.length?t("noMatch"):t("empty");box.appendChild(d);return}
+ list.forEach(n=>{const c=document.createElement("div");c.className="card";
+  const h=document.createElement("div");h.style.fontWeight="600";h.dir="auto";h.textContent=n.title;c.appendChild(h);
+  const tags=[LEVELS[n.level]||"",n.stream,n.subject,(LANGS.find(x=>x[0]===n.lang)||[,""])[1]];
+  if(n.exam){const d=Math.ceil((new Date(n.exam+"T00:00:00")-new Date().setHours(0,0,0,0))/864e5);if(d>0)tags.push("⏳ "+d+" "+t("days"));else if(d===0)tags.push("⏳ "+t("today"))}
+  tags.filter(Boolean).forEach(x=>{const s=document.createElement("span");s.className="tag";s.dir="auto";s.textContent=x;c.appendChild(s)});
+  const tl=totalLines(n),p=S.pos[n.id],pct=p>0&&tl?Math.min(100,Math.round((p+1)/tl*100)):0;
+  if(pct){const lb=document.createElement("div");lb.className="mu";lb.textContent=t("resume")+" · "+pct+"%";c.appendChild(lb);const bar=document.createElement("div");bar.className="bar";const i=document.createElement("i");i.style.width=pct+"%";bar.appendChild(i);c.appendChild(bar)}
+  const r=document.createElement("div");r.className="row";
+  [["play","p",()=>openNote(n.id,true)],["edit","",()=>editNote(n.id)],["exportHtml","",()=>exportHtml(n)],["del","",()=>ask(t("confirm"),()=>deleteNote(n.id))]].forEach(a=>{const b=document.createElement("button");b.textContent=t(a[0]);if(a[1])b.className=a[1];b.onclick=a[2];r.appendChild(b)});
+  c.appendChild(r);box.appendChild(c)})}
+function deleteNote(id){S.notes=S.notes.filter(x=>x.id!==id);delete S.pos[id];delete S.stars[id];persist();
+ if(cur&&cur.id===id){stop();cur=null;flat=[];$("pBox").hidden=true;$("noNote").hidden=false;updStarBtn();loadVoices()}
+ if(editId===id)clearForm();renderLib()}
+function openNote(id,autoplay){stop();cur=S.notes.find(n=>n.id===id);if(!cur)return;
+ idx=S.pos[id]||0;$("noNote").hidden=true;$("pBox").hidden=false;$("pTitle").textContent=cur.title;$("pTitle").dir="auto";
+ const rtl=RTL.includes(cur.lang.split("-")[0]);const box=$("secs");box.innerHTML="";flat=[];const sm=S.stars[cur.id]||{};
+ cur.sections.forEach((s,si)=>{const d=document.createElement("details");d.className="sec";d.dir=rtl?"rtl":"auto";
+  const sh=document.createElement("summary");sh.dir="auto";sh.textContent=s.t;d.appendChild(sh);
+  s.lines.forEach((l,li)=>{const el=document.createElement("div");el.className="ln";const tx=document.createElement("span");tx.className="t";tx.textContent=$("cSp").checked?l.s:l.d;
+   const st=document.createElement("span");st.className="st";st.textContent="★";const k=flat.length;
+   if(sm[l.id])st.classList.add("y");
+   tx.onclick=()=>go(k);st.onclick=e=>{e.stopPropagation();toggleStar(k)};el.appendChild(tx);el.appendChild(st);d.appendChild(el);flat.push({d:l.d,s:l.s,si,li,el,det:d,st,tx,lid:l.id})});
+  box.appendChild(d)});
+ if(idx>=flat.length)idx=0;tries=0;pollVoices();updStarBtn();showTab("ply");mark();savePos();
+ if(autoplay&&!$("bPlay").disabled){playing=true;$("bPlay").textContent="⏸";say()}}
+let editId=null,undoReset=()=>{undoSnap=null;$("bUndo").hidden=true};
+function editNote(id){const n=S.notes.find(x=>x.id===id);if(!n)return;editId=id;undoReset();
+ $("fTitle").value=n.title;$("fLevel").value=n.level;$("fLang").value=n.lang;$("fStream").value=n.stream||"";$("fSubject").value=n.subject||"";$("fExam").value=n.exam||"";$("fText").value=toText(n);showTab("imp")}
+function clearForm(){editId=null;["fTitle","fStream","fSubject","fExam","fText"].forEach(i=>$(i).value="");$("pdfMsg").textContent="";$("fPdf").value="";undoReset()}
+function saveNote(){const text=$("fText").value.trim();if(!text){toast(t("needText"));return}
+ const body=/^## /m.test(text)?text:refine(text,false),hm=body.match(/^##\s+(.+)$/m);
+ const o={id:editId||Date.now().toString(36),title:$("fTitle").value.trim()||(hm?hm[1].trim():"")||"Untitled",level:+$("fLevel").value,stream:$("fStream").value,subject:$("fSubject").value,lang:$("fLang").value,exam:$("fExam").value,text:body};
+ const n=mk(o);const i=S.notes.findIndex(x=>x.id===n.id);if(i>=0)S.notes[i]=n;else S.notes.unshift(n);
+ const wasOpen=!!(cur&&cur.id===n.id);if(wasOpen)stop();
+ persist();toast(t("saved"));clearForm();if(wasOpen)openNote(n.id,false);showTab("lib")}
+
+/* ===== Settings sync, dictionary, import/export ===== */
+function dictLangs(){const seen={},a=[["*",t("allStar")]];LANGS.forEach(l=>{const p=l[0].split("-")[0];if(!seen[p]){seen[p]=1;a.push([p,l[1]+" ("+p+")"])}});return a}
+function fillDictLang(){const sel=$("sDictLang"),v=sel.value||"hi";fillSel(sel,dictLangs());sel.value=v}
+const dictTxt=()=>Object.entries(S.cfg.dicts[$("sDictLang").value]||{}).map(([k,v])=>k+"="+v).join("\n");
+function syncSettingsUI(){$("sTheme").value=S.cfg.theme;$("sUi").value=S.cfg.ui;fillDictLang();$("sDict").value=dictTxt();
+ $("sProv").value=S.cfg.prov;$("sCUrl").value=S.cfg.cUrl;$("sCVoice").value=S.cfg.cVoice;$("sCSpeed").value=S.cfg.cSpeed;$("sAUrl").value=S.cfg.aUrl;$("cloudBox").hidden=S.cfg.prov!=="cloud";
+ $("rate").value=S.cfg.rate;$("pitch").value=S.cfg.pitch;$("qt").value=S.cfg.qt;$("rv").textContent=(+S.cfg.rate).toFixed(1)+"x";$("pv").textContent=(+S.cfg.pitch).toFixed(1)}
+/* Re-run spoken() only on non-manual lines (lines with a ||| override keep their custom text) */
+function respeak(){S.notes.forEach(n=>n.sections.forEach(s=>s.lines.forEach(l=>{if(!l.m)l.s=spoken(l.d,n.lang)})));
+ if(cur)flat.forEach(f=>{const l=cur.sections[f.si].lines[f.li];f.s=l.s;if($("cSp").checked)f.tx.textContent=l.s});persist()}
+function importJson(txt){try{const j=JSON.parse(txt);if(!j||!Array.isArray(j.notes))throw 0;
+ const was=cur?cur.id:null;stop();
+ const nc=normCfg(j.cfg);S=Object.assign({notes:[],pos:{},stars:{}},j,{cfg:nc.c});S.notes.forEach(n=>fixNote(n,nc.ld));S.ver=2;persist();
+ applyTheme();applyI18n();syncSettingsUI();renderLib();
+ if(was&&!S.notes.some(n=>n.id===was)){cur=null;flat=[];$("pBox").hidden=true;$("noNote").hidden=false;updStarBtn();loadVoices()}
+ else if(was){openNote(was,false);showTab("set")}
+ toast(t("saved"))}catch(e){toast(t("bad"))}}
+
+/* ===== Init & events ===== */
+(async()=>{await load();
+LANGS.forEach(l=>{const o=document.createElement("option");o.value=l[0];o.textContent=l[1]+" ("+l[0]+")";$("fLang").appendChild(o)});
+LEVELS.forEach((l,i)=>{const o=document.createElement("option");o.value=i;o.textContent=l;$("fLevel").appendChild(o)});
+Object.keys(REG).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=REG[k][0];$("sUi").appendChild(o)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+["lSearch","lLevel","lLang","lSort"].forEach(i=>{$(i).oninput=renderLib;$(i).onchange=renderLib});
+/* player */
+$("bPlay").onclick=toggle;$("bPrev").onclick=()=>step(-1);$("bNext").onclick=()=>step(1);$("bStar").onclick=()=>{if(flat.length)toggleStar(idx)};
+$("bHtml").onclick=()=>{if(cur)exportHtml(cur)};$("bHtmlStar").onclick=()=>{if(cur)exportHtml(cur,true)};
+$("rate").oninput=e=>{S.cfg.rate=+e.target.value;$("rv").textContent=S.cfg.rate.toFixed(1)+"x";if(aud)aud.playbackRate=S.cfg.rate};
+$("rate").onchange=()=>{persist();if(playing&&!aud)say()};
+$("pitch").oninput=e=>{S.cfg.pitch=+e.target.value;$("pv").textContent=S.cfg.pitch.toFixed(1)};$("pitch").onchange=()=>{persist();if(playing&&!aud)say()};
+$("voice").onchange=()=>{const v=voices[$("voice").value];if(v&&cur){S.cfg.voices[cur.lang.split("-")[0]]=v.name;persist()}if(playing&&!aud)say()};
+$("qt").onchange=e=>{S.cfg.qt=+e.target.value;persist()};
+$("cSp").onchange=e=>flat.forEach(f=>f.tx.textContent=e.target.checked?f.s:f.d);
+$("sleep").onchange=e=>{sleepAt=+e.target.value?Date.now()+e.target.value*6e4:0};
+$("loop").onchange=()=>mark();$("cQuiz").onchange=()=>mark();
+$("cStar").onchange=()=>{if(!cur)return;
+ if($("cStar").checked){if(!anyStar()){$("cStar").checked=false;toast(t("noStars"));mark();return}
+  if(!isStar(idx)){const n=nearestStar(idx);if(n>=0){idx=n;if(playing)say();else{mark();savePos()}}}}
+ mark()};
+/* import & refine */
+$("fPdf").onchange=e=>{if(e.target.files[0])readPdf(e.target.files[0])};
+$("bRefine").onclick=()=>{const v=$("fText").value;if(!v.trim()){toast(t("needText"));return}snapText();
+ $("fText").value=refine(v,$("cStrip").checked);if($("cStrip").checked)toast(t("stripDone").replace("{n}",refine.removed||0))};
+$("bUndo").onclick=()=>{if(undoSnap!==null){$("fText").value=undoSnap;undoReset()}};
+$("bPrompt").onclick=async()=>{const v=$("fText").value;if(!v.trim()){toast(t("needText"));return}const p=aiPrompt(v,$("fLang").value);
+ try{await navigator.clipboard.writeText(p);toast(t("copied"))}catch(e){$("fText").value=p;$("fText").select()}};
+$("bSample").onclick=aiClaude;$("bBack").onclick=aiBackend;
+if(typeof claude==="undefined"){$("bSample").hidden=true;$("aiMsg").textContent=t("noClaudeTip")}
+$("bSave").onclick=saveNote;$("bClear").onclick=clearForm;
+/* settings */
+$("sTheme").onchange=e=>{S.cfg.theme=e.target.value;persist();applyTheme()};
+$("sUi").onchange=e=>{S.cfg.ui=e.target.value;persist();applyI18n();renderLib();loadVoices()};
+$("sDictLang").onchange=()=>{$("sDict").value=dictTxt()};
+$("bDict").onclick=()=>{const d={};$("sDict").value.split("\n").forEach(l=>{const i=l.indexOf("=");if(i>0)d[l.slice(0,i).trim()]=l.slice(i+1).trim()});
+ const k=$("sDictLang").value;if(Object.keys(d).length)S.cfg.dicts[k]=d;else delete S.cfg.dicts[k];respeak();toast(t("saved"))};
+$("bExp").onclick=async()=>{const j=JSON.stringify(S);$("sJson").value=j;try{await navigator.clipboard.writeText(j);toast(t("copied"))}catch(e){$("sJson").select()}};
+$("bImp").onclick=()=>importJson($("sJson").value);
+$("bDl").onclick=()=>saveFile("padhcast-backup.json",JSON.stringify(S));
+$("fJson").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(importJson)};
+const needWarn=u=>u&&(!/^https:\/\//i.test(u)||/localhost|127\.0\.|192\.168\./i.test(u));
+$("sProv").onchange=()=>{S.cfg.prov=$("sProv").value;persist();$("cloudBox").hidden=S.cfg.prov!=="cloud";loadVoices();mark()};
+$("bCSave").onclick=()=>{const u=$("sCUrl").value.trim();const go=()=>{S.cfg.cUrl=u;S.cfg.cVoice=$("sCVoice").value.trim();S.cfg.cSpeed=$("sCSpeed").value.trim()||"1.0";persist();loadVoices();toast(t("saved"))};if(needWarn(u))ask(t("secWarn"),go);else go()};
+$("bASave").onclick=()=>{const u=$("sAUrl").value.trim();const go=()=>{S.cfg.aUrl=u;persist();toast(t("saved"))};if(needWarn(u))ask(t("secWarn"),go);else go()};
+$("bCClear").onclick=async()=>{try{await kv("audio","readwrite",s=>s.clear())}catch(e){}toast(t("cleared"))};
+$("bPwa").onclick=pwaBundle;
+/* keyboard, media session, lifecycle */
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("modal").hidden){$("modal").hidden=true;return}
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$("t-ply").hidden)return;
+ if(e.code==="Space"){e.preventDefault();toggle()}else if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);else if(e.key.toLowerCase()==="b"&&flat.length)toggleStar(idx)});
+if("mediaSession" in navigator){[["play",toggle],["pause",toggle],["previoustrack",()=>step(-1)],["nexttrack",()=>step(1)]].forEach(a=>{try{navigator.mediaSession.setActionHandler(a[0],a[1])}catch(e){}})}
+if(syn){syn.onvoiceschanged=loadVoices}
+window.addEventListener("pagehide",()=>{if(syn)syn.cancel()});
+$("sDictLang").value="hi";
+$("brandIcon").innerHTML=MARK_SVG;
+applyTheme();applyI18n();syncSettingsUI();loadVoices();showTab("lib");
+})();
+</script><script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js")</script></body></html>
